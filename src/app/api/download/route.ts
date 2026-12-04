@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { ApiError, meshyFetch, type MeshyTask } from "@/lib/meshy";
+import { getDemoModelGlb, isDemoTaskId } from "@/lib/demo";
 
 const TASK_ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 const FORMATS = new Set(["glb", "obj", "fbx", "stl", "usdz"]);
@@ -15,6 +16,27 @@ export async function GET(request: NextRequest) {
     }
     if (!FORMATS.has(format)) {
       return Response.json({ error: "Format non pris en charge." }, { status: 400 });
+    }
+
+    if (isDemoTaskId(id)) {
+      const demoUrl = format === "glb" ? getDemoModelGlb(id) : null;
+      if (!demoUrl) {
+        return Response.json(
+          { error: "En mode démo, seul le format GLB est disponible." },
+          { status: 404 },
+        );
+      }
+      const demoFile = await fetch(demoUrl, { cache: "no-store" });
+      if (!demoFile.ok || !demoFile.body) {
+        return Response.json({ error: "Modèle de démo indisponible." }, { status: 502 });
+      }
+      return new Response(demoFile.body, {
+        headers: {
+          "Content-Type": "model/gltf-binary",
+          "Content-Disposition": `inline; filename="forge3d-demo.glb"`,
+          "Cache-Control": "private, max-age=600",
+        },
+      });
     }
 
     const task = await meshyFetch<MeshyTask>(`/tasks/${id}`);

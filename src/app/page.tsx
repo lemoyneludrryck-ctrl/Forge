@@ -61,6 +61,7 @@ export default function HomePage() {
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [keyConfigured, setKeyConfigured] = useState<boolean | null>(null);
+  const [demoMode, setDemoMode] = useState<boolean | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const tasksRef = useRef<TaskRecord[]>([]);
 
@@ -111,7 +112,10 @@ export default function HomePage() {
 
     fetch("/api/health", { cache: "no-store" })
       .then((res) => res.json())
-      .then((data: { apiKeyConfigured?: boolean }) => setKeyConfigured(Boolean(data.apiKeyConfigured)))
+      .then((data: { apiKeyConfigured?: boolean; demoMode?: boolean }) => {
+        setKeyConfigured(Boolean(data.apiKeyConfigured));
+        setDemoMode(Boolean(data.demoMode));
+      })
       .catch(() => setKeyConfigured(false));
   }, []);
 
@@ -209,7 +213,12 @@ export default function HomePage() {
             <p className="text-sm text-slate-400">Génération IA texte → 3D, propulsée par Meshy</p>
           </div>
         </div>
-        {keyConfigured === false && (
+        {demoMode === true && (
+          <span className="rounded-full border border-sky-400/40 bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-sky-300">
+            🎮 Mode démo — générations simulées, aucune clé Meshy requise
+          </span>
+        )}
+        {demoMode === false && keyConfigured === false && (
           <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-300">
             Clé API Meshy manquante : ajoutez <code className="font-mono">MESHY_API_KEY</code> dans{" "}
             <code className="font-mono">.env.local</code> puis redémarrez le serveur.

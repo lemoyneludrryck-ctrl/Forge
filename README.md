@@ -34,6 +34,13 @@ cp .env.example .env.local
 MESHY_API_KEY=votre_cle_api_meshy
 ```
 
+## Mode démo (sans clé API)
+
+Si `MESHY_API_KEY` n'est pas configurée (ou avec `DEMO_MODE=1`), l'app passe en **mode démo** :
+les générations sont simulées (file d'attente, progression, modèle 3D d'exemple à manipuler et
+télécharger en GLB). Idéal pour tester l'interface sans consommer de crédits. Un badge « Mode démo »
+est affiché dans l'en-tête.
+
 ## Lancement
 
 ```bash
@@ -42,6 +49,20 @@ npm run dev
 
 Ouvrez [http://localhost:3000](http://localhost:3000), décrivez un modèle, cliquez sur
 **Générer le modèle 3D** et suivez la progression dans la galerie.
+
+## Déploiement (Mistral Apps)
+
+Le projet contient `mistral.json` et `deploy/docker/Dockerfile.web` pour la plateforme
+[Mistral Apps](https://docs.mistral.ai/studio/apps/overview) :
+
+```bash
+npm install -g @mistral/cli   # ou : curl -fsSL https://mistral.ai/cli/install.sh | bash
+mistral login
+mistral deploy                # dans le dossier du projet
+```
+
+Sur la plateforme, définissez le secret `MESHY_API_KEY` (onglet **Secrets** du module `web`) pour
+activer les vraies générations ; sans secret, l'app déployée reste en mode démo.
 
 ## Architecture
 
@@ -52,7 +73,7 @@ src/
 │   │   ├── generate/route.ts    # POST : crée une tâche Text-to-3D chez Meshy
 │   │   ├── tasks/[id]/route.ts  # GET  : statut / progression / résultats d'une tâche
 │   │   ├── download/route.ts    # GET  : proxy de téléchargement (GLB, OBJ, FBX, STL, USDZ)
-│   │   └── health/route.ts      # GET  : vérifie que la clé API est configurée
+│   │   └── health/route.ts      # GET  : clé API configurée ? mode démo ?
 │   ├── layout.tsx               # Thème, métadonnées
 │   └── page.tsx                 # UI principale (générateur, galerie, modal viewer)
 ├── components/

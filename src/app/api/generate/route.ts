@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { ApiError, buildTaskPayload, meshyFetch, type GenerateInput } from "@/lib/meshy";
+import { createDemoTask, demoEnabled } from "@/lib/demo";
 
 const AI_MODELS = new Set([
   "latest",
@@ -50,6 +51,11 @@ export async function POST(request: NextRequest) {
       targetPolycount,
       texturePrompt: texturePrompt || undefined,
     };
+
+    if (demoEnabled()) {
+      const demoTask = createDemoTask(prompt);
+      return Response.json({ id: demoTask.id, status: "PENDING" }, { status: 202 });
+    }
 
     const task = await meshyFetch<{ id: string; status: string }>("/text-to-3d", {
       method: "POST",
