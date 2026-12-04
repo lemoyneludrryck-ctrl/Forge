@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 2,
+  "kind": "app",
+  "name": "forge-3d",
+  "modules": [
+    {
+      "type": "app",
+      "name": "web",
+      "path": ".",
+      "routes": [
+        {
+          "path": "/"
+        }
+      ],
+      "port": 3000,
+      "runtime": "node",
+      "build": {
+        "context": ".",
+        "dockerfile": "deploy/docker/Dockerfile.web"
+      },
+      "dev": {
+        "startCommand": "npm run dev"
+      },
+      "deploy": {
+        "startCommand": "node server.js"
+      }
+    }
+  ]
+}
